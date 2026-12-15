@@ -20,6 +20,15 @@ export type ProductSeo = {
   description?: string;
 };
 
+/** A headline selling point rendered as an icon tile on the product page
+ * ("Hand-Picked Willow", "Triple Knee Roll"…). `icon` is a key into the
+ * storefront's highlight icon map, so data never imports React components. */
+export type ProductHighlight = {
+  icon: "shield" | "zap" | "wind" | "target" | "feather" | "award" | "grip" | "layers";
+  title: string;
+  description: string;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -31,7 +40,16 @@ export type Product = {
   description: string;
   features: string[]; // short marketing bullet points
   specifications: ProductSpec[]; // structured technical spec table
-  price: number; // PKR, regular price
+  /** Optional richer product-page content. All optional so admin-created
+   * products (whose form doesn't collect these yet) still render cleanly. */
+  colorway?: string;
+  highlights?: ProductHighlight[];
+  idealFor?: string[];
+  inTheBox?: string[];
+  careTips?: string[];
+  /** PKR. Internal reference only — the storefront never displays prices
+   * ("Price on WhatsApp"); 0 means no price has been set. */
+  price: number;
   salePrice?: number; // present + lower than `price` when the product is on sale
   currency: "PKR";
   images: string[]; // paths under /public or remote URLs; empty = use placeholder
