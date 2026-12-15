@@ -1,5 +1,4 @@
 import { SITE_CONFIG } from "@/lib/constants/site";
-import { formatPKR } from "@/lib/currency";
 import type { CartLineItem, CustomerDetails } from "@/types";
 
 /**
@@ -33,23 +32,22 @@ export function buildWhatsAppOrderLink(params: {
 }): string {
   const { items, customer, orderReference, phoneNumber } = params;
 
-  const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-
+  // Prices are never shown on the site ("Price on WhatsApp"), so the
+  // message asks for a quote rather than quoting one.
   const lines: string[] = [
-    "Assalam o Alaikum, I would like to place an order:",
+    "Assalam o Alaikum Martin Sports, I'm interested in the following:",
     "",
     ...items.flatMap((item, i) => [
-      `${i + 1}. Product: ${item.productName}${item.variantLabel ? ` (${item.variantLabel})` : ""}`,
-      `SKU: ${item.sku}`,
-      `Quantity: ${item.quantity}`,
-      `Price: ${formatPKR(item.unitPrice)} x ${item.quantity} = ${formatPKR(item.unitPrice * item.quantity)}`,
+      `${i + 1}. ${item.productName}${item.variantLabel ? ` (${item.variantLabel})` : ""}`,
+      `   SKU: ${item.sku}`,
+      `   Quantity: ${item.quantity}`,
       "",
     ]),
-    `Subtotal: ${formatPKR(subtotal)}`,
+    "Please share the price and availability.",
   ];
 
   if (orderReference) {
-    lines.push(`Order Reference: ${orderReference}`);
+    lines.push("", `Reference: ${orderReference}`);
   }
 
   if (customer?.fullName || customer?.phone || customer?.address) {
@@ -60,11 +58,7 @@ export function buildWhatsAppOrderLink(params: {
     if (customer.city) lines.push(`City: ${customer.city}`);
   }
 
-  lines.push(
-    "",
-    "Payment: Cash on Delivery",
-    "Please confirm availability and delivery details.",
-  );
+  lines.push("", "Payment: Cash on Delivery");
 
   const message = lines.join("\n");
   const number = phoneNumber ?? SITE_CONFIG.whatsappNumber;
