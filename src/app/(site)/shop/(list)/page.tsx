@@ -98,7 +98,12 @@ export default async function ShopPage({ searchParams }: Props) {
     SHOP_PARAM.label,
     SHOP_PARAM.sort,
   ]);
-  const otherFilterKeys = Object.keys(rawParams).filter((k) => rawParams[k] && !browseOnlyKeys.has(k));
+  // Only real shop filters count: tracking params (utm_*, fbclid, gclid…)
+  // on a shared category link mustn't turn "Coming Soon" into "No products".
+  const filterKeys = new Set<string>(Object.values(SHOP_PARAM));
+  const otherFilterKeys = Object.keys(rawParams).filter(
+    (k) => rawParams[k] && filterKeys.has(k) && !browseOnlyKeys.has(k),
+  );
   const isComingSoon = items.length === 0 && selectedCategories.length > 0 && otherFilterKeys.length === 0;
 
   const filterKey = new URLSearchParams(
