@@ -104,6 +104,12 @@ export const useCartStore = create<CartState>()(
       itemCount: () =>
         get().items.reduce((sum, item) => sum + finiteOr(item.quantity, 0), 0),
     }),
-    { name: "martin-sports-cart" },
+    {
+      name: "martin-sports-cart",
+      // v1: placeholder catalog replaced with real products — carts saved
+      // before that reference products that no longer exist, so drop them.
+      version: 1,
+      migrate: () => ({ items: [] }) as unknown as CartState, // functions are re-attached by the store
+    },
   ),
 );
