@@ -5,15 +5,13 @@ import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QuantityStepper } from "@/components/shared/quantity-stepper";
-import { formatPKR } from "@/lib/currency";
+import { PriceOnWhatsApp } from "@/components/shared/price-on-whatsapp";
 import { useCartStore } from "@/store/cart-store";
 import type { CartLineItem } from "@/types";
 
 export function CartLineItemRow({ item }: { item: CartLineItem }) {
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
-
-  const lineTotal = item.unitPrice * item.quantity;
 
   return (
     <div className="flex gap-4 border-b border-border py-5 last:border-b-0">
@@ -39,9 +37,6 @@ export function CartLineItemRow({ item }: { item: CartLineItem }) {
               SKU: {item.sku}
               {item.variantLabel ? ` · ${item.variantLabel}` : ""}
             </p>
-            <p className="mt-1 text-sm text-foreground-secondary sm:hidden">
-              {formatPKR(item.unitPrice)} each
-            </p>
           </div>
           <Button
             type="button"
@@ -62,12 +57,7 @@ export function CartLineItemRow({ item }: { item: CartLineItem }) {
             max={item.maxQuantity ?? 99}
             size="sm"
           />
-          <div className="text-right">
-            <p className="hidden text-sm text-muted-foreground sm:block">
-              {formatPKR(item.unitPrice)} each
-            </p>
-            <p className="font-semibold text-foreground">{formatPKR(lineTotal)}</p>
-          </div>
+          <PriceOnWhatsApp />
         </div>
       </div>
     </div>

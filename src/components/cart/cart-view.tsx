@@ -10,7 +10,6 @@ import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { CartLineItemRow } from "@/components/cart/cart-line-item";
 import { useCartStore } from "@/store/cart-store";
 import { useMounted } from "@/hooks/use-mounted";
-import { formatPKR } from "@/lib/currency";
 import { generateOrderReference } from "@/lib/whatsapp";
 import type { CartLineItem } from "@/types";
 
@@ -20,10 +19,6 @@ export function CartView() {
   const mounted = useMounted();
   const [orderReference] = useState(() => generateOrderReference());
 
-  const subtotal = useMemo(
-    () => items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0),
-    [items],
-  );
   const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
 
   function handleClear() {
@@ -77,14 +72,17 @@ export function CartView() {
       </div>
 
       <div className="h-fit rounded-lg border border-border bg-card p-5 lg:sticky lg:top-24">
-        <h2 className="font-heading text-lg font-semibold text-foreground">Order Summary</h2>
+        <h2 className="font-display text-2xl font-extrabold text-foreground uppercase italic">
+          Get Your Quote
+        </h2>
 
-        <div className="mt-4 flex items-center justify-between text-sm">
-          <span className="text-muted-foreground">Subtotal</span>
-          <span className="font-semibold text-foreground">{formatPKR(subtotal)}</span>
+        <div className="mt-3 flex items-center justify-between text-sm">
+          <span className="text-muted-foreground">Items</span>
+          <span className="font-semibold text-foreground">{itemCount}</span>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Final delivery details are confirmed with you on WhatsApp.
+        <p className="mt-2 text-sm text-foreground-secondary">
+          Send your list on WhatsApp and we&apos;ll reply with prices, availability and delivery
+          details.
         </p>
 
         <div className="mt-4 space-y-2 border-t border-border pt-4">
@@ -100,16 +98,16 @@ export function CartView() {
 
         <div className="mt-5">
           <WhatsAppButton
-            label="Order via WhatsApp"
+            label="Get Prices on WhatsApp"
             size="lg"
-            className="w-full"
+            className="h-12 w-full font-bold"
             items={items}
             orderReference={orderReference}
           />
           <p className="mt-2 text-xs text-muted-foreground">
             Reference <span className="font-medium text-foreground">{orderReference}</span> is
-            included in your message. Opening WhatsApp only prepares your order — it isn&apos;t
-            confirmed until you send it and we reply.
+            included in your message. Opening WhatsApp only prepares your message — nothing is
+            ordered until you send it and we confirm.
           </p>
         </div>
 

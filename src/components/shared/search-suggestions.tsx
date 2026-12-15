@@ -7,7 +7,6 @@ import { ProductImage } from "@/components/products/product-image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSearchSuggestions } from "@/lib/actions/product-search";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { formatPKR } from "@/lib/currency";
 import { getCategoryName } from "@/lib/constants/categories";
 import type { ProductSuggestion } from "@/types";
 
@@ -94,9 +93,6 @@ export function SearchSuggestions({ query, onNavigate }: SearchSuggestionsProps)
                     {getCategoryName(product.category)}
                   </p>
                 </div>
-                <span className="shrink-0 text-sm font-medium text-brand">
-                  {formatPKR(product.price)}
-                </span>
               </Link>
             </li>
           ))}
