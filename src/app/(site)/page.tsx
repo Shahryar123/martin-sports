@@ -33,7 +33,7 @@ export default async function HomePage() {
       <DeliverySection />
       <CategoryGrid />
       <WhatsAppCtaSection />
-      <FeaturedProductsSection products={featured} priorityCount={2} />
+      <FeaturedProductsSection products={featured} />
       <FounderSection owner={owner} />
       <AmbassadorsSection ambassadors={ambassadors} />
       <WhySection />

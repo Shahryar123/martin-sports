@@ -9,7 +9,7 @@ type ProductImageProps = {
   category: CategorySlug;
   className?: string;
   sizes?: string;
-  priority?: boolean;
+  preload?: boolean;
 };
 
 /**
@@ -25,7 +25,7 @@ export function ProductImage({
   category,
   className,
   sizes = "(min-width: 1024px) 25vw, 50vw",
-  priority = false,
+  preload = false,
 }: ProductImageProps) {
   const src = images[0];
 
@@ -37,7 +37,7 @@ export function ProductImage({
           alt={name}
           fill
           sizes={sizes}
-          priority={priority}
+          preload={preload}
           className="object-cover"
         />
       </div>

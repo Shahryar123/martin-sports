@@ -37,11 +37,11 @@ function SportTag({ children, tone }: { children: React.ReactNode; tone: "gold" 
 type ProductCardProps = {
   product: Product;
   /** Set on above-the-fold cards (first row of a grid) so their image is
-   * eagerly loaded instead of lazy-loaded — see `ProductImage`. */
-  priority?: boolean;
+   * preloaded (likely LCP) instead of lazy-loaded — see `ProductImage`. */
+  preload?: boolean;
 };
 
-export function ProductCard({ product, priority = false }: ProductCardProps) {
+export function ProductCard({ product, preload = false }: ProductCardProps) {
   const href = `/shop/${product.slug}`;
   const outOfStock = product.stockStatus === "out-of-stock";
   // Products with sizes/handedness can't be ordered from the card: the
@@ -70,7 +70,7 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           name={product.name}
           category={product.category}
           className="aspect-[3/4] w-full transition-transform duration-500 group-hover:scale-[1.06]"
-          priority={priority}
+          preload={preload}
         />
 
         {/* Bottom scrim so the category label reads over any photo. */}

@@ -11,12 +11,12 @@ type FeaturedProductsSectionProps = {
   /** How many of the first cards to eagerly load/prioritize — this section
    * renders high on the homepage, so its first couple of images are
    * plausible LCP candidates. */
-  priorityCount?: number;
+  preloadCount?: number;
 };
 
 export function FeaturedProductsSection({
   products,
-  priorityCount = 0,
+  preloadCount = 0,
 }: FeaturedProductsSectionProps) {
   return (
     <Section className="bg-white">
@@ -38,7 +38,7 @@ export function FeaturedProductsSection({
       <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
         {products.map((product, i) => (
           <Reveal key={product.id} delay={i * 0.06}>
-            <ProductCard product={product} priority={i < priorityCount} />
+            <ProductCard product={product} preload={i < preloadCount} />
           </Reveal>
         ))}
       </div>
