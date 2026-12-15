@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/lib/constants/categories";
+import { CATEGORIES, HOMEPAGE_CATEGORY_GROUPS } from "@/lib/constants/categories";
 import type { CategorySlug } from "@/lib/constants/categories";
 import type { ProductListParams, ProductSortOption, StockStatus } from "@/types";
 
@@ -68,6 +68,21 @@ export function getSelectedCategories(params: ShopSearchParams): CategorySlug[] 
     return [...fromPlural, fromSingular];
   }
   return fromPlural;
+}
+
+/** The `label` heading override, but only when it is the name of a real
+ * homepage category group AND the selected categories are exactly that
+ * group's. Anything else is ignored, so `?label=` can't be used to put
+ * arbitrary text in the page's H1 and <title>. */
+export function getGroupLabel(params: ShopSearchParams): string | undefined {
+  const label = params[SHOP_PARAM.label];
+  if (!label) return undefined;
+  const group = HOMEPAGE_CATEGORY_GROUPS.find((g) => g.label === label);
+  if (!group) return undefined;
+  const selected = getSelectedCategories(params);
+  const matches =
+    selected.length === group.slugs.length && group.slugs.every((slug) => selected.includes(slug));
+  return matches ? group.label : undefined;
 }
 
 export function getSelectedStockStatuses(params: ShopSearchParams): StockStatus[] {

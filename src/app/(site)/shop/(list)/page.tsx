@@ -12,6 +12,7 @@ import { productRepository } from "@/lib/repositories/product-repository";
 import { getCategoryName } from "@/lib/constants/categories";
 import {
   buildListParams,
+  getGroupLabel,
   getSelectedCategories,
   normalizeSearchParams,
   SHOP_PARAM,
@@ -52,7 +53,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 
   if (singleCategory) {
-    const categoryName = rawParams.label ?? getCategoryName(singleCategory);
+    const categoryName = getGroupLabel(rawParams) ?? getCategoryName(singleCategory);
     return buildMetadata({
       title: categoryName,
       description: `Shop ${categoryName} at Martin Sports — nationwide delivery across Pakistan with Cash on Delivery.`,
@@ -86,7 +87,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
   const selectedCategories = getSelectedCategories(rawParams);
   const heading =
-    rawParams.label ??
+    getGroupLabel(rawParams) ??
     (selectedCategories.length === 1 ? getCategoryName(selectedCategories[0]) : "Shop All Gear");
 
   // A pure category browse (no search/other filters) that comes back empty
@@ -97,7 +98,12 @@ export default async function ShopPage({ searchParams }: Props) {
     SHOP_PARAM.label,
     SHOP_PARAM.sort,
   ]);
-  const otherFilterKeys = Object.keys(rawParams).filter((k) => rawParams[k] && !browseOnlyKeys.has(k));
+  // Only real shop filters count: tracking params (utm_*, fbclid, gclid…)
+  // on a shared category link mustn't turn "Coming Soon" into "No products".
+  const filterKeys = new Set<string>(Object.values(SHOP_PARAM));
+  const otherFilterKeys = Object.keys(rawParams).filter(
+    (k) => rawParams[k] && filterKeys.has(k) && !browseOnlyKeys.has(k),
+  );
   const isComingSoon = items.length === 0 && selectedCategories.length > 0 && otherFilterKeys.length === 0;
 
   const filterKey = new URLSearchParams(
