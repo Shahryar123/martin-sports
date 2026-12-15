@@ -15,7 +15,7 @@ export function DeliverySection() {
           src="/banner-main.jpg"
           alt="Martin Sports Gear — Believe & Achieve"
           fill
-          priority
+          preload
           sizes="100vw"
           className="object-cover"
         />

@@ -42,7 +42,7 @@ export function SiteHeader() {
             alt=""
             width={353}
             height={430}
-            priority
+            loading="eager"
             className="h-11 w-auto transition-transform duration-300 group-hover:scale-105"
           />
           <span className="font-display text-2xl leading-none font-extrabold italic tracking-wide text-foreground uppercase transition-colors group-hover:text-brand">

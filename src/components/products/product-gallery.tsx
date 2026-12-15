@@ -57,7 +57,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
         name={name}
         category={category}
         className="aspect-[3/4] w-full rounded-xl"
-        priority
+        preload
       />
     );
   }
@@ -82,7 +82,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
                 alt={`${name} — image ${i + 1} of ${images.length}`}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"
-                priority={i === 0}
+                preload={i === 0}
                 className="object-cover"
               />
             </div>

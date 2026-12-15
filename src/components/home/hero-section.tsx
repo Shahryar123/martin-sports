@@ -21,7 +21,7 @@ export function HeroSection({ homepage }: { homepage: HomepageContent }) {
           src={homepage.heroImage}
           alt="Martin Sports premium cricket gear"
           fill
-          priority
+          preload
           sizes="100vw"
           className="object-cover object-left"
         />
