@@ -82,6 +82,10 @@ export function WhatsAppButton({
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.96 }}
         className={cn(
+          // On phones, lift the FAB above any sticky bottom CTA bar (marked
+          // `data-sticky-cta`, e.g. the product page's buy bar) so it doesn't
+          // cover — and steal taps from — that bar's own WhatsApp button.
+          "max-sm:[body:has([data-sticky-cta])_&]:bottom-[calc(6rem+env(safe-area-inset-bottom))]",
           "fixed right-6 bottom-6 z-50 flex size-14 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-lg shadow-black/30",
           className,
         )}
