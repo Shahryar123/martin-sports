@@ -2,15 +2,16 @@ import Link from "next/link";
 import { FOOTER_NAV, LEGAL_NAV } from "@/lib/constants/nav";
 import { SITE_CONFIG } from "@/lib/constants/site";
 import { Container } from "@/components/shared/container";
+import { CurrentYear } from "@/components/shared/current-year";
 import { Caption } from "@/components/ui/typography";
-import { InstagramIcon, FacebookIcon, YoutubeIcon, TiktokIcon } from "@/components/icons/social-icons";
+// import { InstagramIcon, FacebookIcon, YoutubeIcon, TiktokIcon } from "@/components/icons/social-icons";
 
-const SOCIAL_LINKS = [
-  { key: "instagram", href: SITE_CONFIG.social.instagram, icon: InstagramIcon, label: "Instagram" },
-  { key: "facebook", href: SITE_CONFIG.social.facebook, icon: FacebookIcon, label: "Facebook" },
-  { key: "tiktok", href: SITE_CONFIG.social.tiktok, icon: TiktokIcon, label: "TikTok" },
-  { key: "youtube", href: SITE_CONFIG.social.youtube, icon: YoutubeIcon, label: "YouTube" },
-].filter((social) => social.href);
+// const SOCIAL_LINKS = [
+//   { key: "instagram", href: SITE_CONFIG.social.instagram, icon: InstagramIcon, label: "Instagram" },
+//   { key: "facebook", href: SITE_CONFIG.social.facebook, icon: FacebookIcon, label: "Facebook" },
+//   { key: "tiktok", href: SITE_CONFIG.social.tiktok, icon: TiktokIcon, label: "TikTok" },
+//   { key: "youtube", href: SITE_CONFIG.social.youtube, icon: YoutubeIcon, label: "YouTube" },
+// ].filter((social) => social.href);
 
 export function SiteFooter() {
   return (
@@ -28,7 +29,7 @@ export function SiteFooter() {
               {SITE_CONFIG.contact.address}
             </p>
 
-            {SOCIAL_LINKS.length > 0 && (
+            {/* {SOCIAL_LINKS.length > 0 && (
               <div className="mt-5 flex items-center gap-2">
                 {SOCIAL_LINKS.map(({ key, href, icon: Icon, label }) => (
                   <a
@@ -43,7 +44,7 @@ export function SiteFooter() {
                   </a>
                 ))}
               </div>
-            )}
+            )} */}
           </div>
 
           {FOOTER_NAV.map((section) => (
@@ -69,7 +70,7 @@ export function SiteFooter() {
 
         <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Caption>
-            © {new Date().getFullYear()} {SITE_CONFIG.legalName}. Nationwide
+            © <CurrentYear /> {SITE_CONFIG.legalName}. Nationwide
             delivery across Pakistan · Cash on Delivery.
           </Caption>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
