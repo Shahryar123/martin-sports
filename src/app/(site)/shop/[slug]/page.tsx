@@ -53,17 +53,19 @@ const TRUST_POINTS = [
 ] as const;
 
 /**
- * Without this, an unknown slug still renders `not-found.tsx` correctly but
- * with an HTTP 200: `shop/loading.tsx` streams that status before the async
- * `getBySlug`/`notFound()` call resolves, and a response's status can't
- * change once streaming has started. `dynamicParams = false` rejects any
- * slug outside `generateStaticParams` before rendering begins, so the 404
- * is resolved up front instead. (If products ever come from a live DB where
- * a slug can disappear *after* the build that generated static params for
- * it, that specific case would need the same existence check moved into
- * `proxy.ts`, which always runs before any Suspense boundary.)
+ * Known slugs are prerendered at build time; any other slug (e.g. a product
+ * an admin created after the build) is rendered on demand and cached, so it
+ * doesn't 404 until the next deploy. Admin product actions revalidate this
+ * route (`revalidatePath("/(site)/shop/[slug]", "page")`) so new, edited,
+ * unpublished and deleted products are reflected on the next request.
+ *
+ * An unknown slug still gets a real HTTP 404 (not a 200 with not-found UI)
+ * because no `loading.tsx` wraps this segment: the shop listing's skeleton
+ * lives in the `shop/(list)` route group, so nothing streams before
+ * `notFound()` is thrown. Don't add a `loading.tsx` above this page without
+ * revisiting that.
  */
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 export async function generateStaticParams() {
   const slugs = await productRepository.getAllSlugs();
