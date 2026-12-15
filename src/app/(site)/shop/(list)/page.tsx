@@ -12,6 +12,7 @@ import { productRepository } from "@/lib/repositories/product-repository";
 import { getCategoryName } from "@/lib/constants/categories";
 import {
   buildListParams,
+  getGroupLabel,
   getSelectedCategories,
   normalizeSearchParams,
   SHOP_PARAM,
@@ -52,7 +53,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 
   if (singleCategory) {
-    const categoryName = rawParams.label ?? getCategoryName(singleCategory);
+    const categoryName = getGroupLabel(rawParams) ?? getCategoryName(singleCategory);
     return buildMetadata({
       title: categoryName,
       description: `Shop ${categoryName} at Martin Sports — nationwide delivery across Pakistan with Cash on Delivery.`,
@@ -86,7 +87,7 @@ export default async function ShopPage({ searchParams }: Props) {
 
   const selectedCategories = getSelectedCategories(rawParams);
   const heading =
-    rawParams.label ??
+    getGroupLabel(rawParams) ??
     (selectedCategories.length === 1 ? getCategoryName(selectedCategories[0]) : "Shop All Gear");
 
   // A pure category browse (no search/other filters) that comes back empty
