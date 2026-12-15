@@ -18,11 +18,12 @@ export const SITE_CONFIG = {
 
   // Sourced from NEXT_PUBLIC_WHATSAPP_NUMBER so it's configured in one place,
   // not hardcoded across components (E.164, no leading +/00).
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "923000000000",
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "923430264840",
 
   contact: {
-    // PLACEHOLDER contact details
-    phone: "+92 300 0000000",
+    // Phone doubles as the WhatsApp number (see whatsappNumber above).
+    // Email/address are still PLACEHOLDER.
+    phone: "+92 343 0264840",
     email: "info@martinsports.pk",
     address: "PIA Sports Complex, Karachi, Pakistan",
   },
