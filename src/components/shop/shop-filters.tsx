@@ -45,7 +45,17 @@ export function ShopFilters({ categoryCounts, className, onNavigate }: ShopFilte
   const [, startTransition] = useTransition();
 
   const params = Object.fromEntries(searchParams.entries());
-  const [searchDraft, setSearchDraft] = useState(params[SHOP_PARAM.search] ?? "");
+  const urlSearch = params[SHOP_PARAM.search] ?? "";
+  const [searchDraft, setSearchDraft] = useState(urlSearch);
+  // Keep the input in step when the URL's search changes from outside this
+  // box (header search while already on /shop, "Clear Filters", back/
+  // forward): otherwise it kept showing the old text. Adjusting state
+  // during render is React's recommended pattern for this.
+  const [syncedSearch, setSyncedSearch] = useState(urlSearch);
+  if (urlSearch !== syncedSearch) {
+    setSyncedSearch(urlSearch);
+    setSearchDraft(urlSearch);
+  }
   const selectedCategories = getSelectedCategories(params);
   const selectedStock = getSelectedStockStatuses(params);
 
