@@ -85,7 +85,9 @@ export default async function AdminDashboardPage() {
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
-                      <span className="text-sm text-foreground">{formatPKR(product.price)}</span>
+                      <span className="text-sm text-foreground">
+                        {product.price > 0 ? formatPKR(product.price) : "On WhatsApp"}
+                      </span>
                       <PublishedBadge published={product.published} />
                     </div>
                   </Link>

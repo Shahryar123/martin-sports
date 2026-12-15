@@ -36,8 +36,9 @@ export const productFormSchema = z
     brand: z.string().trim().min(1, "Brand is required").max(120),
     category: z.string().trim().min(1, "Category is required"),
 
-    // Pricing
-    price: z.coerce.number().positive("Price must be greater than 0"),
+    // Pricing — internal reference only; the storefront shows "Price on
+    // WhatsApp" instead of any price, so 0 (= not set) is allowed.
+    price: z.coerce.number().nonnegative("Price can't be negative").default(0),
     salePrice: z.coerce.number().positive().optional(),
     currency: z.literal("PKR").default("PKR"),
 
@@ -66,7 +67,7 @@ export const productFormSchema = z
     seoTitle: z.string().trim().max(70).optional().or(z.literal("")),
     seoDescription: z.string().trim().max(160).optional().or(z.literal("")),
   })
-  .refine((data) => data.salePrice === undefined || data.salePrice < data.price, {
+  .refine((data) => data.salePrice === undefined || data.price === 0 || data.salePrice < data.price, {
     message: "Sale price must be less than the regular price",
     path: ["salePrice"],
   });

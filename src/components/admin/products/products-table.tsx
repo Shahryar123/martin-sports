@@ -67,8 +67,10 @@ export function ProductsTable({ products }: { products: Product[] }) {
                       {formatPKR(product.price)}
                     </span>
                   </div>
-                ) : (
+                ) : product.price > 0 ? (
                   formatPKR(product.price)
+                ) : (
+                  <span className="text-muted-foreground">On WhatsApp</span>
                 )}
               </TableCell>
               <TableCell>

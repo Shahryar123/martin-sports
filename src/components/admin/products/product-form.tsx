@@ -53,7 +53,7 @@ function toFormShape(product?: Product): FormShape {
       sku: "",
       brand: "Martin Sports",
       category: "",
-      price: "",
+      price: "0",
       salePrice: "",
       quantity: "",
       stockStatus: "in-stock",
@@ -313,10 +313,16 @@ export function ProductForm({ mode, product, categories }: ProductFormProps) {
 
       {/* Pricing */}
       <section className="space-y-4 rounded-lg border border-border bg-card p-6">
-        <h2 className="font-heading text-lg font-semibold text-foreground">Pricing</h2>
+        <div>
+          <h2 className="font-heading text-lg font-semibold text-foreground">Pricing</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Internal reference only — prices are never shown on the website. Customers see
+            &ldquo;Price on WhatsApp&rdquo;. Leave at 0 if not set.
+          </p>
+        </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label htmlFor="price">Price (PKR)</Label>
+            <Label htmlFor="price">Price (PKR, internal)</Label>
             <Input id="price" type="number" step="1" min="0" {...register("price")} />
             {errors.price && <p className="text-sm text-destructive">{errors.price.message}</p>}
           </div>
