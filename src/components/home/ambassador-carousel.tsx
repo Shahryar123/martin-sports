@@ -63,6 +63,12 @@ export function AmbassadorCarousel({ ambassadors }: { ambassadors: Ambassador[] 
     return () => {
       clearTimeout(timer);
       track.removeEventListener("scroll", onScroll);
+      // Stop an in-flight arrow animation so it doesn't keep driving
+      // scrollLeft on a detached node after navigating away.
+      if (animationRef.current !== null) {
+        cancelAnimationFrame(animationRef.current);
+        animationRef.current = null;
+      }
     };
   }, []);
 
