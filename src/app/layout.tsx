@@ -1,28 +1,34 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, Geist, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "@/components/ui/sonner";
 import { MotionProvider } from "@/components/shared/motion-provider";
 import { SITE_CONFIG } from "@/lib/constants/site";
 import "./globals.css";
 
-const geistSans = Geist({
+// Fonts are self-hosted (latin subset, woff2) so builds and dev don't depend on
+// reaching fonts.googleapis.com.
+const geistSans = localFont({
+  src: "./fonts/Geist-Variable.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = localFont({
+  src: "./fonts/SpaceGrotesk-Variable.woff2",
   variable: "--font-heading",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "300 700",
   display: "swap",
 });
 
-const barlowCondensed = Barlow_Condensed({
+const barlowCondensed = localFont({
+  src: [
+    { path: "./fonts/BarlowCondensed-Bold.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/BarlowCondensed-ExtraBold.woff2", weight: "800", style: "normal" },
+    { path: "./fonts/BarlowCondensed-BoldItalic.woff2", weight: "700", style: "italic" },
+    { path: "./fonts/BarlowCondensed-ExtraBoldItalic.woff2", weight: "800", style: "italic" },
+  ],
   variable: "--font-display",
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
