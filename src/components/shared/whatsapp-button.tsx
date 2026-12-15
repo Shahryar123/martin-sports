@@ -76,9 +76,6 @@ export function WhatsAppButton({
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with Martin Sports on WhatsApp"
-        initial={{ opacity: 0, scale: 0.6, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.96 }}
         className={cn(
@@ -86,6 +83,8 @@ export function WhatsAppButton({
           // `data-sticky-cta`, e.g. the product page's buy bar) so it doesn't
           // cover — and steal taps from — that bar's own WhatsApp button.
           "max-sm:[body:has([data-sticky-cta])_&]:bottom-[calc(6rem+env(safe-area-inset-bottom))]",
+          // CSS pop-in (not a JS `initial` opacity) so it's visible before hydration.
+          "animate-in fade-in zoom-in-60 slide-in-from-bottom-5 delay-400 fill-mode-backwards",
           "fixed right-6 bottom-6 z-50 flex size-14 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-lg shadow-black/30",
           className,
         )}
