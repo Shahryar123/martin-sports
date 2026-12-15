@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IMAGE_SRC_ERROR, isAllowedImageSrc } from "@/lib/constants/images";
 
 export const categoryFormSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(120),
@@ -14,8 +15,8 @@ export const categoryFormSchema = z.object({
     .optional()
     .or(z.literal(""))
     .refine(
-      (v) => !v || v.startsWith("/") || /^https?:\/\//.test(v),
-      "Enter a path starting with / or a full https:// URL",
+      (v) => !v || isAllowedImageSrc(v),
+      IMAGE_SRC_ERROR,
     ),
   sortOrder: z.coerce.number().int().default(0),
   published: z.boolean().default(true),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IMAGE_SRC_ERROR, isAllowedImageSrc } from "@/lib/constants/images";
 
 const slugSchema = z
   .string()
@@ -11,8 +12,8 @@ export const productImageSchema = z
   .trim()
   .min(1, "Image path/URL is required")
   .refine(
-    (v) => v.startsWith("/") || /^https?:\/\//.test(v),
-    "Enter a path starting with / or a full https:// URL",
+    isAllowedImageSrc,
+    IMAGE_SRC_ERROR,
   );
 
 export const productSpecSchema = z.object({

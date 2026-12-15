@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { ALLOWED_IMAGE_HOSTS } from "./src/lib/constants/images";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -21,7 +22,7 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  ["img-src 'self' data: blob:", ...ALLOWED_IMAGE_HOSTS.map((host) => `https://${host}`)].join(" "),
   "font-src 'self'",
   "connect-src 'self'",
   "object-src 'none'",
@@ -67,20 +68,18 @@ const nextConfig: NextConfig = {
     // Serve AVIF when the browser supports it (smaller than WebP at
     // comparable quality), falling back to WebP.
     formats: ["image/avif", "image/webp"],
-    // Placeholder catalog images under /public/placeholders are static,
-    // locally-authored SVGs (not user-uploaded), so allowing SVG through
-    // the image optimizer here is safe. Real product photography will be
-    // raster (JPEG/WebP) and won't need this — see ARCHITECTURE.md.
-    dangerouslyAllowSVG: true,
+    // SVGs are deliberately NOT allowed through the optimizer (the old
+    // /public/placeholders SVGs are no longer used by any next/image).
+    // Render SVG icons/graphics inline or with a plain <img> instead.
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    // The admin product/category/ambassador forms accept any https image
-    // URL (there's no fixed CDN/host yet, and no upload storage — see
-    // ARCHITECTURE.md "Image & data replacement strategy"), so the
-    // optimizer needs a permissive remote pattern rather than one fixed
-    // host. Only authenticated admins can set these URLs. Narrow this to
-    // real image host(s) once one is chosen.
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    // Only the exact hosts in ALLOWED_IMAGE_HOSTS (src/lib/constants/
+    // images.ts) — never a "**" wildcard, which would let anyone use
+    // /_next/image to fetch and transcode arbitrary third-party images on
+    // this server. Admin image fields are validated against the same list.
+    remotePatterns: ALLOWED_IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
+    // Don't follow redirects from an allowed host to somewhere else.
+    maximumRedirects: 0,
   },
 };
 

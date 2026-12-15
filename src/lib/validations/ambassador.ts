@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IMAGE_SRC_ERROR, isAllowedImageSrc } from "@/lib/constants/images";
 
 export const ambassadorSocialLinkSchema = z.object({
   platform: z.string().trim().min(1, "Platform is required"),
@@ -19,8 +20,8 @@ export const ambassadorFormSchema = z.object({
     .optional()
     .or(z.literal(""))
     .refine(
-      (v) => !v || v.startsWith("/") || /^https?:\/\//.test(v),
-      "Enter a path starting with / or a full https:// URL",
+      (v) => !v || isAllowedImageSrc(v),
+      IMAGE_SRC_ERROR,
     ),
   bio: z.string().trim().min(1, "Biography is required"),
   achievements: z.array(z.string().trim().min(1)).default([]),
