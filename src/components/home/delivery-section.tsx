@@ -12,7 +12,7 @@ export function DeliverySection() {
     <section className="bg-[#0b0b0b]">
       <div className="relative aspect-[1296/540] w-full">
         <Image
-          src="/banner-main.png"
+          src="/banner-main.jpg"
           alt="Martin Sports Gear — Believe & Achieve"
           fill
           priority
