@@ -21,20 +21,20 @@ import { ShopFilters } from "@/components/shop/shop-filters";
 import { SHOP_PARAM, getSort } from "@/lib/shop/params";
 import type { ProductSortOption } from "@/types";
 
-const SORT_LABELS: Record<ProductSortOption, string> = {
+// No price sorts: prices aren't published on the storefront ("Price on
+// WhatsApp"), so sorting by them would be meaningless to customers.
+const SORT_LABELS: Partial<Record<ProductSortOption, string>> = {
   featured: "Featured",
   newest: "Newest",
-  "price-asc": "Price: Low to High",
-  "price-desc": "Price: High to Low",
   "name-asc": "Name: A-Z",
 };
 
 export function ShopToolbar({
   total,
-  priceBounds,
+  categoryCounts,
 }: {
   total: number;
-  priceBounds: { min: number; max: number };
+  categoryCounts: Record<string, number>;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -77,7 +77,7 @@ export function ShopToolbar({
               <SheetTitle>Filters</SheetTitle>
             </SheetHeader>
             <div className="px-4 pb-6 pt-6">
-              <ShopFilters priceBounds={priceBounds} onNavigate={() => setFiltersOpen(false)} />
+              <ShopFilters categoryCounts={categoryCounts} onNavigate={() => setFiltersOpen(false)} />
             </div>
           </SheetContent>
         </Sheet>

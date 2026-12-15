@@ -4,13 +4,11 @@ import { useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Slider } from "@/components/ui/slider";
 import { Search } from "lucide-react";
 import { SearchSuggestions } from "@/components/shared/search-suggestions";
 import { CATEGORIES } from "@/lib/constants/categories";
 import type { CategorySlug } from "@/lib/constants/categories";
 import { BRANDS } from "@/lib/constants/brands";
-import { formatPKR } from "@/lib/currency";
 import {
   SHOP_PARAM,
   getSelectedCategories,
@@ -32,12 +30,15 @@ const COLLECTION_OPTIONS = [
 ] as const;
 
 type ShopFiltersProps = {
-  priceBounds: { min: number; max: number };
+  /** Published-product count per category slug. Categories with no
+   * products are hidden (unless currently selected) so customers never
+   * click into an empty listing. */
+  categoryCounts: Record<string, number>;
   className?: string;
   onNavigate?: () => void;
 };
 
-export function ShopFilters({ priceBounds, className, onNavigate }: ShopFiltersProps) {
+export function ShopFilters({ categoryCounts, className, onNavigate }: ShopFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -47,9 +48,6 @@ export function ShopFilters({ priceBounds, className, onNavigate }: ShopFiltersP
   const [searchDraft, setSearchDraft] = useState(params[SHOP_PARAM.search] ?? "");
   const selectedCategories = getSelectedCategories(params);
   const selectedStock = getSelectedStockStatuses(params);
-  const minPrice = params[SHOP_PARAM.minPrice] ? Number(params[SHOP_PARAM.minPrice]) : priceBounds.min;
-  const maxPrice = params[SHOP_PARAM.maxPrice] ? Number(params[SHOP_PARAM.maxPrice]) : priceBounds.max;
-  const [priceDraft, setPriceDraft] = useState<[number, number]>([minPrice, maxPrice]);
 
   function navigate(next: URLSearchParams) {
     // Any filter change starts the grid over from page 1.
@@ -100,38 +98,23 @@ export function ShopFilters({ priceBounds, className, onNavigate }: ShopFiltersP
     updateParam(SHOP_PARAM.search, searchDraft || null);
   }
 
-  function commitPrice(value: [number, number]) {
-    const next = new URLSearchParams(searchParams.toString());
-
-    if (value[0] <= priceBounds.min) next.delete(SHOP_PARAM.minPrice);
-    else next.set(SHOP_PARAM.minPrice, String(value[0]));
-
-    if (value[1] >= priceBounds.max) next.delete(SHOP_PARAM.maxPrice);
-    else next.set(SHOP_PARAM.maxPrice, String(value[1]));
-
-    navigate(next);
-  }
-
   const hasActiveFilters =
     selectedCategories.length > 0 ||
     selectedStock.length > 0 ||
     !!params[SHOP_PARAM.search] ||
     !!params[SHOP_PARAM.featured] ||
     !!params[SHOP_PARAM.isNew] ||
-    !!params[SHOP_PARAM.bestSeller] ||
-    !!params[SHOP_PARAM.minPrice] ||
-    !!params[SHOP_PARAM.maxPrice];
+    !!params[SHOP_PARAM.bestSeller];
 
   function clearAll() {
     setSearchDraft("");
-    setPriceDraft([priceBounds.min, priceBounds.max]);
     navigate(new URLSearchParams());
   }
 
   return (
     <div className={cn("space-y-8", className)}>
       <div className="flex items-center justify-between">
-        <h2 className="font-heading text-lg font-semibold text-foreground">Filters</h2>
+        <h2 className="font-display text-2xl font-extrabold text-foreground uppercase italic">Filters</h2>
         {hasActiveFilters && (
           <button
             type="button"
@@ -158,22 +141,27 @@ export function ShopFilters({ priceBounds, className, onNavigate }: ShopFiltersP
       </div>
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-foreground">Category</legend>
+        <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Category</legend>
         <div className="max-h-56 space-y-2.5 overflow-y-auto pr-1">
-          {CATEGORIES.map((cat) => (
+          {CATEGORIES.filter(
+            (cat) => (categoryCounts[cat.slug] ?? 0) > 0 || selectedCategories.includes(cat.slug),
+          ).map((cat) => (
             <label key={cat.slug} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground-secondary">
               <Checkbox
                 checked={selectedCategories.includes(cat.slug)}
                 onCheckedChange={() => toggleCategory(cat.slug)}
               />
-              {cat.name}
+              <span className="flex-1">{cat.name}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {categoryCounts[cat.slug] ?? 0}
+              </span>
             </label>
           ))}
         </div>
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-foreground">Brand</legend>
+        <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Brand</legend>
         {BRANDS.map((brand) => (
           <label key={brand} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground-secondary">
             <Checkbox
@@ -186,23 +174,7 @@ export function ShopFilters({ priceBounds, className, onNavigate }: ShopFiltersP
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-foreground">Price</legend>
-        <Slider
-          value={priceDraft}
-          min={priceBounds.min}
-          max={priceBounds.max}
-          step={50}
-          onValueChange={(v) => setPriceDraft(v as [number, number])}
-          onValueCommit={(v) => commitPrice(v as [number, number])}
-        />
-        <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-          <span>{formatPKR(priceDraft[0])}</span>
-          <span>{formatPKR(priceDraft[1])}</span>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-foreground">Availability</legend>
+        <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Availability</legend>
         <div className="space-y-2.5">
           {STOCK_OPTIONS.map((opt) => (
             <label key={opt.value} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground-secondary">
@@ -219,7 +191,7 @@ export function ShopFilters({ priceBounds, className, onNavigate }: ShopFiltersP
       </fieldset>
 
       <fieldset>
-        <legend className="mb-3 text-sm font-semibold text-foreground">Collections</legend>
+        <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Collections</legend>
         <div className="space-y-2.5">
           {COLLECTION_OPTIONS.map((opt) => (
             <label key={opt.param} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground-secondary">

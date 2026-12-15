@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/shared/container";
 import { EmptyState } from "@/components/shared/empty-state";
-import { PageHeading } from "@/components/ui/typography";
+import { WhatsAppButton } from "@/components/shared/whatsapp-button";
+import { WhatsappIcon } from "@/components/icons/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { ShopFilters } from "@/components/shop/shop-filters";
 import { ShopToolbar } from "@/components/shop/shop-toolbar";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { productRepository } from "@/lib/repositories/product-repository";
 import { getCategoryName } from "@/lib/constants/categories";
-import { buildListParams, getSelectedCategories, type ShopSearchParams } from "@/lib/shop/params";
+import { buildListParams, getSelectedCategories, SHOP_PARAM, type ShopSearchParams } from "@/lib/shop/params";
 import { buildMetadata } from "@/lib/seo";
 
 const PAGE_SIZE = 12;
@@ -54,7 +55,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   }
 
   return buildMetadata({
-    title: "Shop All Products",
+    title: "Shop All Gear",
     description:
       "Browse the full Martin Sports catalog — cricket bats, balls, protective gear, footwear and accessories, with nationwide Cash on Delivery.",
     path: "/shop",
@@ -65,53 +66,109 @@ export default async function ShopPage({ searchParams }: Props) {
   const rawParams = await searchParams;
   const filters = buildListParams(rawParams);
 
-  const [{ items, total }, priceBounds] = await Promise.all([
+  const [{ items, total }, catalog] = await Promise.all([
     productRepository.list({ ...filters, page: 1, pageSize: PAGE_SIZE }),
-    productRepository.getPriceBounds(),
+    // The whole published catalog (small) — only used for per-category
+    // counts in the filter sidebar.
+    productRepository.list({ pageSize: 1000 }),
   ]);
+
+  const categoryCounts = catalog.items.reduce<Record<string, number>>((acc, p) => {
+    acc[p.category] = (acc[p.category] ?? 0) + 1;
+    return acc;
+  }, {});
 
   const selectedCategories = getSelectedCategories(rawParams);
   const heading =
     rawParams.label ??
-    (selectedCategories.length === 1 ? getCategoryName(selectedCategories[0]) : "Shop All Products");
+    (selectedCategories.length === 1 ? getCategoryName(selectedCategories[0]) : "Shop All Gear");
+
+  // A pure category browse (no search/other filters) that comes back empty
+  // means "we don't stock this yet", not "your filters are too narrow".
+  const browseOnlyKeys = new Set<string>([
+    SHOP_PARAM.category,
+    SHOP_PARAM.categories,
+    SHOP_PARAM.label,
+    SHOP_PARAM.sort,
+  ]);
+  const otherFilterKeys = Object.keys(rawParams).filter((k) => rawParams[k] && !browseOnlyKeys.has(k));
+  const isComingSoon = items.length === 0 && selectedCategories.length > 0 && otherFilterKeys.length === 0;
 
   const filterKey = new URLSearchParams(
     Object.entries(rawParams).filter((entry): entry is [string, string] => !!entry[1]),
   ).toString();
 
   return (
-    <Container className="py-12 sm:py-16">
-      <PageHeading>{heading}</PageHeading>
+    <>
+      {/* Sporty header band */}
+      <section className="theme-forest relative overflow-hidden bg-background text-foreground">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage: "repeating-linear-gradient(-55deg, currentColor 0 2px, transparent 2px 28px)",
+          }}
+        />
+        <div aria-hidden className="absolute -right-16 bottom-0 h-full w-1/3 -skew-x-12 bg-brand/10" />
+        <Container className="relative py-12 sm:py-16">
+          <p className="font-display text-sm font-extrabold tracking-[0.25em] text-brand uppercase italic">
+            Martin Sports Gear
+          </p>
+          <h1 className="mt-2 font-display text-5xl leading-[0.9] font-extrabold uppercase italic sm:text-6xl">
+            {heading}
+          </h1>
+          <p className="mt-4 flex max-w-xl items-center gap-2 text-sm text-foreground-secondary sm:text-base">
+            <WhatsappIcon className="size-4 shrink-0 text-brand" />
+            Prices are shared on WhatsApp — message us for today&apos;s best price.
+          </p>
+        </Container>
+        <div aria-hidden className="h-1 bg-brand" />
+      </section>
 
-      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block">
-          <ShopFilters priceBounds={priceBounds} />
-        </aside>
+      <Container className="py-10 sm:py-14">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[240px_1fr]">
+          <aside className="hidden lg:block">
+            <ShopFilters categoryCounts={categoryCounts} />
+          </aside>
 
-        <div>
-          <ShopToolbar total={total} priceBounds={priceBounds} />
+          <div>
+            <ShopToolbar total={total} categoryCounts={categoryCounts} />
 
-          {items.length === 0 ? (
-            <EmptyState
-              title="No products found"
-              description="Try a different search term, or clear your filters to see everything we carry."
-              action={
-                <Button asChild variant="outline">
-                  <Link href="/shop">Clear Filters</Link>
-                </Button>
-              }
-            />
-          ) : (
-            <ProductGrid
-              key={filterKey}
-              initialItems={items}
-              initialTotal={total}
-              pageSize={PAGE_SIZE}
-              filters={filters}
-            />
-          )}
+            {isComingSoon ? (
+              <EmptyState
+                title="Coming Soon"
+                description={`We're adding ${heading.toLowerCase()} to the online store soon. Message us on WhatsApp — we may already have it in stock.`}
+                action={
+                  <div className="flex flex-wrap justify-center gap-3">
+                    <WhatsAppButton label="Ask on WhatsApp" />
+                    <Button asChild variant="outline">
+                      <Link href="/shop">Browse All Gear</Link>
+                    </Button>
+                  </div>
+                }
+              />
+            ) : items.length === 0 ? (
+              <EmptyState
+                title="No products found"
+                description="Try a different search term, or clear your filters to see everything we carry."
+                action={
+                  <Button asChild variant="outline">
+                    <Link href="/shop">Clear Filters</Link>
+                  </Button>
+                }
+              />
+            ) : (
+              <ProductGrid
+                key={filterKey}
+                initialItems={items}
+                initialTotal={total}
+                pageSize={PAGE_SIZE}
+                filters={filters}
+              />
+            )}
+          </div>
         </div>
-      </div>
-    </Container>
+      </Container>
+    </>
   );
 }

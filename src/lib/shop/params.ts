@@ -13,8 +13,6 @@ export const SHOP_PARAM = {
   categories: "categories", // comma-separated — used by the shop's own multi-select
   label: "label", // heading override for a categories= group with no single name
   brand: "brand",
-  minPrice: "minPrice",
-  maxPrice: "maxPrice",
   stock: "stock", // comma-separated StockStatus[]
   featured: "featured", // "1"
   isNew: "new", // "1"
@@ -23,13 +21,9 @@ export const SHOP_PARAM = {
 } as const;
 
 const STOCK_STATUSES: StockStatus[] = ["in-stock", "low-stock", "out-of-stock"];
-const SORT_OPTIONS: ProductSortOption[] = [
-  "featured",
-  "newest",
-  "price-asc",
-  "price-desc",
-  "name-asc",
-];
+// Price sorts are deliberately excluded — the storefront doesn't publish
+// prices, so a stale `?sort=price-asc` URL falls back to "featured".
+const SORT_OPTIONS: ProductSortOption[] = ["featured", "newest", "name-asc"];
 
 function isCategorySlug(value: string): value is CategorySlug {
   return CATEGORIES.some((c) => c.slug === value);
@@ -77,8 +71,6 @@ export function buildListParams(
 ): ProductListParams {
   const categories = getSelectedCategories(params);
   const stockStatuses = getSelectedStockStatuses(params);
-  const minPrice = params[SHOP_PARAM.minPrice] ? Number(params[SHOP_PARAM.minPrice]) : undefined;
-  const maxPrice = params[SHOP_PARAM.maxPrice] ? Number(params[SHOP_PARAM.maxPrice]) : undefined;
 
   return {
     categories: categories.length ? categories : undefined,
@@ -88,8 +80,6 @@ export function buildListParams(
     featuredOnly: params[SHOP_PARAM.featured] === "1",
     newOnly: params[SHOP_PARAM.isNew] === "1",
     bestSellerOnly: params[SHOP_PARAM.bestSeller] === "1",
-    minPrice: Number.isFinite(minPrice) ? minPrice : undefined,
-    maxPrice: Number.isFinite(maxPrice) ? maxPrice : undefined,
     sort: getSort(params),
     ...overrides,
   };
