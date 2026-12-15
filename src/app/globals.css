@@ -83,7 +83,7 @@
  * copy), --muted-foreground (muted — captions, metadata, disabled text).
  */
 :root {
-  --surface-0: oklch(0.965 0.015 88);
+  --surface-0: oklch(1 0 0);
   --surface-1: oklch(0.99 0.008 88);
   --surface-2: oklch(0.93 0.024 82);
   --surface-3: oklch(0.998 0.003 90);
