@@ -56,7 +56,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
         images={[]}
         name={name}
         category={category}
-        className="aspect-square w-full rounded-lg"
+        className="aspect-[3/4] w-full rounded-xl"
         priority
       />
     );
@@ -67,7 +67,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
       <div className="group relative">
         <div
           ref={scrollRef}
-          className="scrollbar-hidden flex aspect-square w-full snap-x snap-mandatory overflow-x-auto rounded-lg border border-border bg-surface-1"
+          className="scrollbar-hidden flex aspect-[3/4] w-full snap-x snap-mandatory overflow-x-auto rounded-xl border border-border bg-surface-1 shadow-product"
         >
           {images.map((src, i) => (
             <div
@@ -141,7 +141,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
           </div>
 
           {/* Thumbnails — desktop */}
-          <div className="mt-3 hidden grid-cols-4 gap-3 sm:grid">
+          <div className="mt-3 hidden grid-cols-5 gap-3 sm:grid">
             {images.map((src, i) => (
               <button
                 key={src}
@@ -149,8 +149,8 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
                 onClick={() => scrollToIndex(i)}
                 aria-label={`Go to image ${i + 1}`}
                 className={cn(
-                  "relative aspect-square overflow-hidden rounded-md border transition-colors",
-                  i === activeIndex ? "border-brand" : "border-border hover:border-brand/40",
+                  "relative aspect-[3/4] overflow-hidden rounded-md border-2 transition-colors",
+                  i === activeIndex ? "border-brand" : "border-transparent opacity-70 hover:opacity-100",
                 )}
               >
                 <Image src={src} alt="" fill sizes="120px" className="object-cover" />
@@ -163,10 +163,10 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
       <Dialog open={lightboxOpen} onOpenChange={setLightboxOpen}>
         <DialogContent
           showCloseButton={false}
-          className="max-w-4xl border-none bg-transparent p-0 shadow-none sm:max-w-4xl"
+          className="max-w-3xl border-none bg-transparent p-0 shadow-none sm:max-w-3xl"
         >
           <DialogTitle className="sr-only">{name} — full-screen image</DialogTitle>
-          <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-1">
+          <div className="relative h-[80vh] w-full overflow-hidden rounded-lg bg-black/80">
             <Image
               src={images[activeIndex]}
               alt={`${name} — image ${activeIndex + 1} of ${images.length}`}

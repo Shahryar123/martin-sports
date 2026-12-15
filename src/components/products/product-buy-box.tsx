@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { PriceDisplay } from "@/components/shared/price-display";
+import { MessageCircleQuestionMark } from "lucide-react";
+import { PriceOnWhatsApp } from "@/components/shared/price-on-whatsapp";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
 import { QuantityStepper } from "@/components/shared/quantity-stepper";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { Badge } from "@/components/ui/badge";
-import { formatPKR } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import type { Product, StockStatus } from "@/types";
 
@@ -23,9 +23,6 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const selectedSize = product.sizes?.find((s) => s.id === selectedSizeId);
 
-  const priceDelta = selectedSize?.priceDelta ?? 0;
-  const effectivePrice = (product.salePrice ?? product.price) + priceDelta;
-  const originalPrice = product.salePrice ? product.price + priceDelta : undefined;
   const canOrder = selectedSize ? selectedSize.inStock : product.stockStatus !== "out-of-stock";
   const stock = STOCK_COPY[product.stockStatus];
   const maxQuantity =
@@ -40,17 +37,23 @@ export function ProductBuyBox({ product }: { product: Product }) {
     sku: selectedSize?.sku ?? product.sku,
     variantId: selectedSize?.id,
     variantLabel: selectedSize?.label,
-    unitPrice: effectivePrice,
+    // Internal only — never rendered on the storefront or sent in the
+    // WhatsApp message (see lib/whatsapp.ts).
+    unitPrice: (product.salePrice ?? product.price) + (selectedSize?.priceDelta ?? 0),
     maxQuantity,
     image: product.images[0] ?? "",
   };
 
   return (
     <div>
-      <div className="flex items-center gap-3">
-        <PriceDisplay price={effectivePrice} compareAtPrice={originalPrice} size="lg" />
+      <div className="flex flex-wrap items-center gap-3">
+        <PriceOnWhatsApp size="lg" />
         <Badge variant={stock.variant}>{stock.label}</Badge>
       </div>
+      <p className="mt-2.5 flex items-start gap-2 text-sm text-foreground-secondary">
+        <MessageCircleQuestionMark className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={2} />
+        Message us for today&apos;s best price — we usually reply within minutes.
+      </p>
 
       {product.stockStatus === "low-stock" && typeof product.quantity === "number" && product.quantity > 0 && (
         <p className="mt-1.5 text-sm font-medium text-warning">
@@ -59,8 +62,10 @@ export function ProductBuyBox({ product }: { product: Product }) {
       )}
 
       {product.sizes && product.sizes.length > 0 && (
-        <div className="mt-5">
-          <p className="mb-2 text-sm font-medium text-foreground">Size</p>
+        <div className="mt-6">
+          <p className="mb-2 font-display text-sm font-extrabold tracking-wider text-foreground uppercase italic">
+            Choose Option
+          </p>
           <div className="flex flex-wrap gap-2">
             {product.sizes.map((size) => (
               <button
@@ -68,11 +73,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
                 type="button"
                 disabled={!size.inStock}
                 onClick={() => setSelectedSizeId(size.id)}
+                aria-pressed={size.id === selectedSizeId}
                 className={cn(
-                  "rounded-md border px-3.5 py-2 text-sm font-medium transition-colors",
+                  "rounded-md border-2 px-4 py-2 text-sm font-semibold transition-all",
                   size.id === selectedSizeId
-                    ? "border-brand bg-brand/10 text-brand"
-                    : "border-border text-foreground-secondary hover:border-brand/40",
+                    ? "border-brand bg-foreground text-brand shadow-sm"
+                    : "border-border text-foreground-secondary hover:border-brand/60",
                   !size.inStock && "cursor-not-allowed border-border/60 text-muted-foreground line-through opacity-50",
                 )}
               >
@@ -85,7 +91,9 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       {canOrder && (
         <div className="mt-5">
-          <p className="mb-2 text-sm font-medium text-foreground">Quantity</p>
+          <p className="mb-2 font-display text-sm font-extrabold tracking-wider text-foreground uppercase italic">
+            Quantity
+          </p>
           <QuantityStepper quantity={quantity} onChange={setQuantity} max={maxQuantity} />
         </div>
       )}
@@ -95,18 +103,13 @@ export function ProductBuyBox({ product }: { product: Product }) {
       <div className="mt-6 hidden gap-3 sm:flex">
         {canOrder ? (
           <>
-            <AddToCartButton
-              item={lineItem}
-              quantity={quantity}
-              size="lg"
-              className="flex-1 sm:flex-none"
-            />
             <WhatsAppButton
-              label="Order on WhatsApp"
+              label="Get Price on WhatsApp"
               size="lg"
-              className="flex-1 sm:flex-none"
+              className="h-12 flex-1 text-base font-bold"
               items={[{ ...lineItem, quantity }]}
             />
+            <AddToCartButton item={lineItem} quantity={quantity} size="lg" className="h-12" />
           </>
         ) : (
           <WhatsAppButton label="Ask About Restock" variant="outline" size="lg" />
@@ -115,8 +118,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
       <p className="mt-3 hidden text-xs text-muted-foreground sm:block">
         Cash on Delivery · Nationwide delivery across Pakistan. Opening
-        WhatsApp only prepares your order message — it isn&apos;t confirmed
-        until you send it and we reply.
+        WhatsApp only prepares your message — nothing is ordered until you
+        send it and we confirm.
       </p>
 
       {/* Sticky mobile CTA bar — always reachable while scrolling the long
@@ -126,14 +129,11 @@ export function ProductBuyBox({ product }: { product: Product }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-0/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-surface-0/90 sm:hidden">
         {canOrder ? (
           <div className="flex items-center gap-2">
-            <div className="mr-1 shrink-0">
-              <p className="text-sm font-semibold text-brand">{formatPKR(effectivePrice)}</p>
-            </div>
-            <AddToCartButton item={lineItem} quantity={quantity} size="lg" className="flex-1" />
+            <AddToCartButton iconOnly label="Add to cart" item={lineItem} quantity={quantity} />
             <WhatsAppButton
-              label="Order"
+              label="Get Price on WhatsApp"
               size="lg"
-              className="flex-1"
+              className="h-11 flex-1 font-bold"
               items={[{ ...lineItem, quantity }]}
             />
           </div>

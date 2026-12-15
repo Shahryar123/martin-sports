@@ -234,10 +234,14 @@ class InMemoryProductRepository implements ProductRepository {
       .slice(0, limit);
   }
 
+  /** Same-category products first, then the rest of the catalog — so a
+   * category with only one or two products still gets a full "complete
+   * your kit" row instead of an empty one. */
   async getRelated(product: Product, limit = 4): Promise<Product[]> {
-    return this.published()
-      .filter((p) => p.id !== product.id && p.category === product.category)
-      .slice(0, limit);
+    const others = this.published().filter((p) => p.id !== product.id);
+    const sameCategory = others.filter((p) => p.category === product.category);
+    const rest = others.filter((p) => p.category !== product.category);
+    return [...sameCategory, ...rest].slice(0, limit);
   }
 
   async getAllSlugs(): Promise<string[]> {
