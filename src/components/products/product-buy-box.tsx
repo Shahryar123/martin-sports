@@ -56,7 +56,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
       </p>
 
       {product.stockStatus === "low-stock" && typeof product.quantity === "number" && product.quantity > 0 && (
-        <p className="mt-1.5 text-sm font-medium text-warning">
+        <p className="mt-1.5 text-sm font-medium text-warning-ink">
           Only {product.quantity} left in stock
         </p>
       )}
@@ -126,7 +126,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
           description/specs sections below, without permanently covering
           content (the page reserves bottom padding for it on small
           screens; see product detail page). */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-0/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-surface-0/90 sm:hidden">
+      <div data-sticky-cta className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface-0/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur supports-[backdrop-filter]:bg-surface-0/90 sm:hidden">
         {canOrder ? (
           <div className="flex items-center gap-2">
             <AddToCartButton iconOnly label="Add to cart" item={lineItem} quantity={quantity} />

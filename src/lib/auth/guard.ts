@@ -1,5 +1,6 @@
 import "server-only";
 import { getSession, type SessionPayload } from "@/lib/auth/session";
+import { ADMIN_ENABLED } from "@/lib/auth/admin-enabled";
 
 /**
  * `proxy.ts` and the dashboard layout already keep unauthenticated visitors
@@ -16,6 +17,7 @@ export class UnauthorizedError extends Error {
 }
 
 export async function requireAdminSession(): Promise<SessionPayload> {
+  if (!ADMIN_ENABLED) throw new UnauthorizedError();
   const session = await getSession();
   if (!session) throw new UnauthorizedError();
   return session;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IMAGE_SRC_ERROR, isAllowedImageSrc } from "@/lib/constants/images";
 
 export const aboutFormSchema = z.object({
   intro: z.string().trim().min(1, "Intro text is required"),
@@ -25,8 +26,8 @@ export const homepageFormSchema = z.object({
     .optional()
     .or(z.literal(""))
     .refine(
-      (v) => !v || v.startsWith("/") || /^https?:\/\//.test(v),
-      "Enter a path starting with / or a full https:// URL",
+      (v) => !v || isAllowedImageSrc(v),
+      IMAGE_SRC_ERROR,
     ),
 });
 export type HomepageFormValues = z.infer<typeof homepageFormSchema>;

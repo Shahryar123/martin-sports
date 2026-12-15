@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ShoppingCart, Banknote, Truck } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +11,7 @@ import { CartLineItemRow } from "@/components/cart/cart-line-item";
 import { useCartStore } from "@/store/cart-store";
 import { useMounted } from "@/hooks/use-mounted";
 import { generateOrderReference } from "@/lib/whatsapp";
+import { checkCartLines } from "@/lib/actions/cart";
 import type { CartLineItem } from "@/types";
 
 export function CartView() {
@@ -18,6 +19,35 @@ export function CartView() {
   const clear = useCartStore((state) => state.clear);
   const mounted = useMounted();
   const [orderReference] = useState(() => generateOrderReference());
+
+  // Once per visit, re-check the saved cart against the live catalog so
+  // removed, unpublished or sold-out items aren't sent in the WhatsApp
+  // enquiry, and renamed products show their current name/image.
+  useEffect(() => {
+    if (!mounted) return;
+    const lines = useCartStore
+      .getState()
+      .items.map(({ productId, variantId }) => ({ productId, variantId }));
+    if (lines.length === 0) return;
+
+    let cancelled = false;
+    checkCartLines(lines)
+      .then((statuses) => {
+        if (cancelled || statuses.length === 0) return;
+        const removed = useCartStore.getState().syncWithCatalog(statuses);
+        if (removed.length > 0) {
+          toast("Some items are no longer available", {
+            description: `Removed from your cart: ${removed.join(", ")}`,
+          });
+        }
+      })
+      .catch(() => {
+        // Offline/server error: keep the cart as-is rather than wiping it.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted]);
 
   const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
+import { ADMIN_ENABLED } from "@/lib/auth/admin-enabled";
 
 /**
  * Guards /admin/**: unauthenticated visitors are redirected to
@@ -9,6 +10,11 @@ import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
  */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Admin disabled: hide every /admin page (including login) behind a 404.
+  if (!ADMIN_ENABLED) {
+    return NextResponse.rewrite(new URL("/_admin-disabled", request.url), { status: 404 });
+  }
 
   if (pathname === "/admin/login") {
     return NextResponse.next();

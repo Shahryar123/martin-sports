@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { ADMIN_ENABLED } from "@/lib/auth/admin-enabled";
 import { verifyAdminCredentials } from "@/lib/auth/admin";
 import { createSession, destroySession } from "@/lib/auth/session";
 import { adminLoginSchema } from "@/lib/validations/auth";
@@ -14,6 +15,10 @@ export async function loginAdminAction(
   _prevState: AdminLoginState,
   formData: FormData,
 ): Promise<AdminLoginState> {
+  if (!ADMIN_ENABLED) {
+    return { error: "Admin login is disabled." };
+  }
+
   const parsed = adminLoginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),

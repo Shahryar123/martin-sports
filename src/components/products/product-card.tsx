@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { ProductImage } from "@/components/products/product-image";
 import { PriceOnWhatsApp } from "@/components/shared/price-on-whatsapp";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
@@ -42,6 +44,11 @@ type ProductCardProps = {
 export function ProductCard({ product, priority = false }: ProductCardProps) {
   const href = `/shop/${product.slug}`;
   const outOfStock = product.stockStatus === "out-of-stock";
+  // Products with sizes/handedness can't be ordered from the card: the
+  // option has to be picked on the product page, otherwise the WhatsApp
+  // message and cart line go out without it (and a later add from the
+  // product page creates a duplicate line).
+  const needsOption = (product.sizes?.length ?? 0) > 0;
 
   const lineItem: Omit<CartLineItem, "quantity"> = {
     productId: product.id,
@@ -101,6 +108,13 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
         <div className="mt-auto flex items-center gap-2 pt-4">
           {outOfStock ? (
             <WhatsAppButton variant="outline" label="Ask About Restock" className="h-11 w-full" />
+          ) : needsOption ? (
+            <Button asChild className="h-11 w-full font-semibold">
+              <Link href={href}>
+                Choose Option
+                <ChevronRight data-icon="inline-end" />
+              </Link>
+            </Button>
           ) : (
             <>
               <WhatsAppButton

@@ -10,13 +10,19 @@ import { ShopToolbar } from "@/components/shop/shop-toolbar";
 import { ProductGrid } from "@/components/shop/product-grid";
 import { productRepository } from "@/lib/repositories/product-repository";
 import { getCategoryName } from "@/lib/constants/categories";
-import { buildListParams, getSelectedCategories, SHOP_PARAM, type ShopSearchParams } from "@/lib/shop/params";
+import {
+  buildListParams,
+  getSelectedCategories,
+  normalizeSearchParams,
+  SHOP_PARAM,
+  type RawShopSearchParams,
+} from "@/lib/shop/params";
 import { buildMetadata } from "@/lib/seo";
 
 const PAGE_SIZE = 12;
 
 type Props = {
-  searchParams: Promise<ShopSearchParams>;
+  searchParams: Promise<RawShopSearchParams>;
 };
 
 /**
@@ -32,7 +38,7 @@ type Props = {
  *   canonicalizes back to the plain `/shop` listing.
  */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const rawParams = await searchParams;
+  const rawParams = normalizeSearchParams(await searchParams);
   const selectedCategories = getSelectedCategories(rawParams);
   const singleCategory = selectedCategories.length === 1 ? selectedCategories[0] : null;
 
@@ -63,7 +69,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function ShopPage({ searchParams }: Props) {
-  const rawParams = await searchParams;
+  const rawParams = normalizeSearchParams(await searchParams);
   const filters = buildListParams(rawParams);
 
   const [{ items, total }, catalog] = await Promise.all([

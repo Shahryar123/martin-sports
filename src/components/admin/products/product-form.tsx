@@ -514,7 +514,7 @@ export function ProductForm({ mode, product, categories }: ProductFormProps) {
             const index = i + 1;
             return (
               <div key={field.id} className="flex items-start gap-2">
-                <Input {...register(`images.${index}.value` as const)} placeholder="https://…" />
+                <Input {...register(`images.${index}.value` as const)} placeholder="/products/…/2.jpg" />
                 <ImagePreview url={watch(`images.${index}.value`)} />
                 <Button
                   type="button"

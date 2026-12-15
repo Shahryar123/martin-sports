@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartLineItem } from "@/types";
+import type { CartLineStatus } from "@/lib/actions/cart";
 
 type CartState = {
   items: CartLineItem[];
@@ -12,6 +13,10 @@ type CartState = {
     variantId?: string,
   ) => void;
   clear: () => void;
+  /** Applies a catalog check (see `checkCartLines`): drops lines whose
+   * product/option is gone or sold out, refreshes name/SKU/image/slug on
+   * the rest, and returns the names of the dropped lines. */
+  syncWithCatalog: (statuses: CartLineStatus[]) => string[];
   subtotal: () => number;
   itemCount: () => number;
 };
@@ -94,6 +99,27 @@ export const useCartStore = create<CartState>()(
         }),
 
       clear: () => set({ items: [] }),
+
+      syncWithCatalog: (statuses) => {
+        const removed: string[] = [];
+        const kept: CartLineItem[] = [];
+        for (const item of get().items) {
+          const status = statuses.find((s) => sameLine(s, item.productId, item.variantId));
+          // Not part of this check (e.g. added while it was running): keep.
+          if (!status) {
+            kept.push(item);
+            continue;
+          }
+          if (!status.current || !status.current.available) {
+            removed.push(item.variantLabel ? `${item.productName} (${item.variantLabel})` : item.productName);
+            continue;
+          }
+          const { productSlug, productName, sku, variantLabel, image } = status.current;
+          kept.push({ ...item, productSlug, productName, sku, variantLabel, image });
+        }
+        set({ items: kept });
+        return removed;
+      },
 
       subtotal: () =>
         get().items.reduce(

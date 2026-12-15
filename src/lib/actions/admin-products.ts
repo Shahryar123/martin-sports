@@ -51,6 +51,12 @@ function revalidateProductPaths() {
   revalidatePath("/admin/products");
   revalidatePath("/shop");
   revalidatePath("/");
+  // Every product detail page: covers the changed product itself (including
+  // an old slug after a rename, or a deleted/unpublished product) and the
+  // "related products" row on every other product page. The catalog is
+  // small, so refreshing all of them is cheap.
+  revalidatePath("/(site)/shop/[slug]", "page");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function createProductAction(
@@ -94,7 +100,6 @@ export async function updateProductAction(
   try {
     const product = await productRepository.update(id, toWriteInput(parsed.data));
     revalidateProductPaths();
-    revalidatePath(`/shop/${product.slug}`);
     return { success: true, data: product };
   } catch (error) {
     return actionError(error, "Could not update the product.");

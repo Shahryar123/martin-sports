@@ -29,7 +29,7 @@ export function CartLineItemRow({ item }: { item: CartLineItem }) {
           <div className="min-w-0">
             <Link
               href={`/shop/${item.productSlug}`}
-              className="line-clamp-2 text-sm font-medium text-foreground hover:text-brand sm:text-base"
+              className="line-clamp-2 text-sm font-medium text-foreground hover:text-brand-ink sm:text-base"
             >
               {item.productName}
             </Link>

@@ -26,7 +26,7 @@ export default async function AboutPage() {
         <SectionHeading as="h2" className="text-xl sm:text-2xl">
           {owner.name}
         </SectionHeading>
-        <MetaText className="mt-1 block text-brand normal-case">{owner.role}</MetaText>
+        <MetaText className="mt-1 block text-brand-ink normal-case">{owner.role}</MetaText>
         <Body className="mt-1">{owner.affiliation}</Body>
         <div className="mt-4 space-y-3">
           {owner.bio.map((paragraph) => (

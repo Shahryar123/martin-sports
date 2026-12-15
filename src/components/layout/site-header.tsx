@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { PRIMARY_NAV } from "@/lib/constants/nav";
 import { SITE_CONFIG } from "@/lib/constants/site";
 import { WhatsAppButton } from "@/components/shared/whatsapp-button";
@@ -20,11 +19,12 @@ export function SiteHeader() {
   const scrolled = useScrolled();
 
   return (
-    <motion.header
-      initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
+    // Entrance animation is pure CSS (tw-animate-css) so it plays as soon as
+    // the HTML arrives — a JS-driven `initial={{ opacity: 0 }}` left the
+    // header invisible until hydration on slow connections.
+    <header
       className={cn(
+        "animate-in fade-in slide-in-from-top-6 ease-out",
         "theme-forest sticky top-0 z-40 border-b text-foreground transition-all duration-300",
         scrolled
           ? "border-border bg-background/70 shadow-sm shadow-black/20 backdrop-blur-md backdrop-saturate-150 supports-[backdrop-filter]:bg-background/55"
@@ -73,6 +73,6 @@ export function SiteHeader() {
           <MobileNav />
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 }
