@@ -31,6 +31,29 @@ function isCategorySlug(value: string): value is CategorySlug {
 
 export type ShopSearchParams = Record<string, string | undefined>;
 
+/** What Next actually passes as `searchParams`: a key repeated in the URL
+ * (`?categories=a&categories=b`) arrives as an array. */
+export type RawShopSearchParams = Record<string, string | string[] | undefined>;
+
+// Comma-separated list params: repeated values are merged, not dropped.
+const LIST_PARAMS = new Set<string>([SHOP_PARAM.categories, SHOP_PARAM.stock]);
+
+/** Collapses repeated query params to a single string so the parsers below
+ * (which call `.split`/`.trim`) never see an array — without this a shared
+ * or crawler-generated URL with a duplicated key crashes the page. List
+ * params are joined with commas; everything else keeps its first value. */
+export function normalizeSearchParams(raw: RawShopSearchParams): ShopSearchParams {
+  const result: ShopSearchParams = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (Array.isArray(value)) {
+      result[key] = LIST_PARAMS.has(key) ? value.join(",") : value[0];
+    } else {
+      result[key] = value;
+    }
+  }
+  return result;
+}
+
 /** Every category currently selected, merging the singular `category` param
  * (external links) with the plural `categories` param (this page's own UI)
  * into one set. */
