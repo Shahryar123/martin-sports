@@ -18,6 +18,8 @@ type AddToCartButtonProps = {
   /** Product cards are too narrow to fit the icon + label + the adjacent
    * WhatsApp icon button without overflowing — omit it there. */
   showIcon?: boolean;
+  /** Square icon-only button (product cards) — label becomes the aria-label. */
+  iconOnly?: boolean;
   className?: string;
 };
 
@@ -35,6 +37,7 @@ export function AddToCartButton({
   variant = "outline",
   size = "sm",
   showIcon = true,
+  iconOnly = false,
   className,
 }: AddToCartButtonProps) {
   const router = useRouter();
@@ -51,6 +54,23 @@ export function AddToCartButton({
         onClick: () => router.push("/cart"),
       },
     });
+  }
+
+  if (iconOnly) {
+    return (
+      <Button
+        type="button"
+        variant={variant}
+        size="icon"
+        className={cn("size-11", className)}
+        disabled={disabled}
+        onClick={handleClick}
+        aria-label={disabled ? "Sold out" : `${label}: ${item.productName}`}
+        title={label}
+      >
+        <ShoppingCart className="size-4" />
+      </Button>
+    );
   }
 
   return (
