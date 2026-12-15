@@ -27,7 +27,7 @@ export function FeaturedProductsSection({
           action={
             <Link
               href="/shop"
-              className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:inline-flex"
+              className="hidden items-center gap-1 text-sm font-medium text-brand-ink hover:underline sm:inline-flex"
             >
               View all <ArrowRight className="size-4" />
             </Link>

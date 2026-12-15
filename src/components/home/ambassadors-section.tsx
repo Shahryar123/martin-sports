@@ -16,7 +16,7 @@ export function AmbassadorsSection({ ambassadors }: { ambassadors: Ambassador[] 
           action={
             <Link
               href="/ambassadors"
-              className="hidden items-center gap-1 text-sm font-medium text-brand hover:underline sm:inline-flex"
+              className="hidden items-center gap-1 text-sm font-medium text-brand-ink hover:underline sm:inline-flex"
             >
               View all <ArrowRight className="size-4" />
             </Link>

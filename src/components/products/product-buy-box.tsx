@@ -56,7 +56,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
       </p>
 
       {product.stockStatus === "low-stock" && typeof product.quantity === "number" && product.quantity > 0 && (
-        <p className="mt-1.5 text-sm font-medium text-warning">
+        <p className="mt-1.5 text-sm font-medium text-warning-ink">
           Only {product.quantity} left in stock
         </p>
       )}

@@ -57,7 +57,7 @@ export default async function AmbassadorsPage() {
               </Avatar>
               <div>
                 <ProductHeading as="h2">{ambassador.name}</ProductHeading>
-                <MetaText className="mt-1 block text-brand normal-case">
+                <MetaText className="mt-1 block text-brand-ink normal-case">
                   {ambassador.role}
                 </MetaText>
               </div>

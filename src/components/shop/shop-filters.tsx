@@ -119,7 +119,7 @@ export function ShopFilters({ categoryCounts, className, onNavigate }: ShopFilte
           <button
             type="button"
             onClick={clearAll}
-            className="text-sm font-medium text-brand hover:underline"
+            className="text-sm font-medium text-brand-ink hover:underline"
           >
             Clear All
           </button>

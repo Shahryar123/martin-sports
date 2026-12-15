@@ -21,6 +21,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-brand-ink: var(--brand-ink);
+  --color-warning-ink: var(--warning-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -90,6 +92,13 @@
 
   --brand-accent: oklch(0.74 0.13 75);
   --brand-accent-foreground: oklch(0.24 0.045 152);
+  /* Gold/amber for TEXT on light surfaces. The bright --brand-accent is
+   * only ~2.3:1 on white/cream (fails WCAG AA); these are ~5.6:1 and
+   * ~6.3:1. Inside .theme-forest they switch back to the bright colors,
+   * so `text-brand-ink` / `text-warning-ink` are safe anywhere. Use
+   * text-brand only on dark surfaces or for decorative icons/fills. */
+  --brand-ink: oklch(0.52 0.11 70);
+  --warning-ink: oklch(0.5 0.13 55);
 
   --background: var(--surface-0);
   --foreground: oklch(0.26 0.05 152);
@@ -189,6 +198,9 @@
 
   --border: oklch(1 0 0 / 14%);
   --ring: oklch(0.8 0.14 78 / 70%);
+
+  --brand-ink: var(--brand-accent);
+  --warning-ink: var(--warning);
 }
 
 /* Restores the normal light/cream surface tokens for a popover-style
@@ -197,6 +209,8 @@
  * hover states (hover:bg-muted, etc.) would inherit the header's dark
  * chrome tokens even though the panel itself is a light popover card. */
 .theme-light-surface {
+  --brand-ink: oklch(0.52 0.11 70);
+  --warning-ink: oklch(0.5 0.13 55);
   --foreground: oklch(0.26 0.05 152);
   --foreground-secondary: oklch(0.4 0.045 152);
   --muted: oklch(0.99 0.008 88);
