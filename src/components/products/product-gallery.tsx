@@ -105,7 +105,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
               onClick={() => scrollToIndex(Math.max(0, activeIndex - 1))}
               aria-label="Previous image"
               disabled={activeIndex === 0}
-              className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-0"
+              className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0"
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -114,7 +114,7 @@ export function ProductGallery({ images, name, category }: ProductGalleryProps) 
               onClick={() => scrollToIndex(Math.min(images.length - 1, activeIndex + 1))}
               aria-label="Next image"
               disabled={activeIndex === images.length - 1}
-              className="absolute top-1/2 right-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-0"
+              className="absolute top-1/2 right-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0"
             >
               <ChevronRight className="size-5" />
             </button>
