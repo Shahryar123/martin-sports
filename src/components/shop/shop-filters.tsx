@@ -160,18 +160,23 @@ export function ShopFilters({ categoryCounts, className, onNavigate }: ShopFilte
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Brand</legend>
-        {BRANDS.map((brand) => (
-          <label key={brand} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground-secondary">
-            <Checkbox
-              checked={!params[SHOP_PARAM.brand] || params[SHOP_PARAM.brand] === brand}
-              onCheckedChange={(checked) => updateParam(SHOP_PARAM.brand, checked ? null : brand)}
-            />
-            {brand}
-          </label>
-        ))}
-      </fieldset>
+      {/* A brand filter only means something once there's more than one
+          brand: with a single brand the box could never be unchecked
+          meaningfully, it just toggled ?brand= in the URL. */}
+      {BRANDS.length > 1 && (
+        <fieldset>
+          <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Brand</legend>
+          {BRANDS.map((brand) => (
+            <label key={brand} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground-secondary">
+              <Checkbox
+                checked={params[SHOP_PARAM.brand] === brand}
+                onCheckedChange={(checked) => updateParam(SHOP_PARAM.brand, checked ? brand : null)}
+              />
+              {brand}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       <fieldset>
         <legend className="mb-3 font-display text-base font-extrabold tracking-wider text-foreground uppercase italic">Availability</legend>
